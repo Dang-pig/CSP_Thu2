@@ -99,10 +99,14 @@ class MFPAFSLR(nn.Module):
         angle = (torch.rand(batch, device=device, dtype=dtype) - 0.5) * 0.12
 
         def rotate_xy(values):
-            theta = angle.reshape((batch,) + (1,) * (values.ndim - 1))
+            if values.shape[-1] % 2 != 0:
+                raise ValueError(f"Expected paired XY channels, got {values.shape}")
+            paired = values.reshape(batch, -1, 2)
+            theta = angle.reshape(batch, 1)
             cos, sin = theta.cos(), theta.sin()
-            x, y = values[..., 0:1], values[..., 1:2]
-            return torch.cat([cos * x - sin * y, sin * x + cos * y], dim=-1)
+            x, y = paired[..., 0], paired[..., 1]
+            rotated = torch.stack((cos * x - sin * y, sin * x + cos * y), dim=-1)
+            return rotated.reshape(values.shape)
 
         def scale_to(values):
             factor = scale.reshape((batch,) + (1,) * (values.ndim - 1))

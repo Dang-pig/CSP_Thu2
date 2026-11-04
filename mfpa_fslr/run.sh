@@ -1,0 +1,1 @@
+for config in configs/train_datasign_*w*s.yaml; do   echo "===== Training $config =====";   bash scripts/run_conda.sh train     --config "$config"     --device cuda; done

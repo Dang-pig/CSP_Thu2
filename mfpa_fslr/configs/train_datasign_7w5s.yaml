@@ -1,0 +1,39 @@
+seed: 42
+output_dir: outputs/datasign_7w7s_seed42
+data:
+  metadata: data/datasign_metadata.csv
+  cache_dir: data/processed_datasign_v2_dis
+model:
+  dimension: 128
+  variant: A5
+  normalization: group
+  regions: [0, 1, 2]
+  flow_dropout: 0.15
+  structure_dropout: 0.1
+head:
+  matcher: euclidean
+  lambda_part: 1.0
+  beta_d: 1.0
+  beta_q: 0.5
+  tau_alpha: 1.0
+  rho: 0.8
+  tau_s: 0.2
+  detach_alpha: false
+training:
+  n_way: 7
+  k_shot: 5
+  queries_per_class: 5
+  episodes_per_epoch: 1000
+  max_epochs: 20
+  lr: 0.0001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  amp: true
+  auxiliary_ce: true
+  auxiliary_ce_weight: 0.2
+  episodes_per_update: 4
+  log_every: 100
+evaluation:
+  val_episodes_file: data/episodes/datasign_val_7w7s_seed123.json
+  val_episodes: 100
+  seed: 123

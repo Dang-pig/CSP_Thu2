@@ -1,0 +1,14 @@
+{"epoch": 1, "train_loss": 1.1487651671171188, "train_accuracy_pct": 86.92571498900652, "val_accuracy_pct": 86.51428651809692, "val_ci95_half_width_pct": 1.6792077939838357}
+{"epoch": 2, "train_loss": 0.7062064107358456, "train_accuracy_pct": 95.1085717201233, "val_accuracy_pct": 87.00000077486038, "val_ci95_half_width_pct": 1.643543744968142}
+{"epoch": 3, "train_loss": 0.5120475337207318, "train_accuracy_pct": 97.02857160568237, "val_accuracy_pct": 88.08571499586105, "val_ci95_half_width_pct": 1.6137467078300918}
+{"epoch": 4, "train_loss": 0.3809709292501211, "train_accuracy_pct": 97.80000013113022, "val_accuracy_pct": 87.57142931222916, "val_ci95_half_width_pct": 1.7059609266826379}
+{"epoch": 5, "train_loss": 0.2653898784518242, "train_accuracy_pct": 98.80571435689926, "val_accuracy_pct": 87.9714292883873, "val_ci95_half_width_pct": 1.4897121876766442}
+{"epoch": 6, "train_loss": 0.19264694000780583, "train_accuracy_pct": 99.07714291214943, "val_accuracy_pct": 88.51428639888763, "val_ci95_half_width_pct": 1.518532747394103}
+{"epoch": 7, "train_loss": 0.1513329785168171, "train_accuracy_pct": 99.10571433901787, "val_accuracy_pct": 87.37142932415009, "val_ci95_half_width_pct": 1.669938797307695}
+{"epoch": 8, "train_loss": 0.10947171023488045, "train_accuracy_pct": 99.35428575277328, "val_accuracy_pct": 87.4571436047554, "val_ci95_half_width_pct": 1.589698256659481}
+{"epoch": 9, "train_loss": 0.08095313674584032, "train_accuracy_pct": 99.52285717129708, "val_accuracy_pct": 87.05714362859726, "val_ci95_half_width_pct": 1.6456239614889043}
+{"epoch": 10, "train_loss": 0.07085365706682205, "train_accuracy_pct": 99.46285717487335, "val_accuracy_pct": 86.88571506738663, "val_ci95_half_width_pct": 1.6811214109777683}
+{"epoch": 11, "train_loss": 0.053691124679520724, "train_accuracy_pct": 99.5571428835392, "val_accuracy_pct": 85.91428655385971, "val_ci95_half_width_pct": 1.6643811702466524}
+{"epoch": 12, "train_loss": 0.044279453380033376, "train_accuracy_pct": 99.65714287757874, "val_accuracy_pct": 85.1142865717411, "val_ci95_half_width_pct": 1.8756305108323832}
+{"epoch": 13, "train_loss": 0.03420262152794749, "train_accuracy_pct": 99.72285715937615, "val_accuracy_pct": 86.68571507930756, "val_ci95_half_width_pct": 1.6982282804636373}
+{"epoch": 14, "train_loss": 0.029570907247252764, "train_accuracy_pct": 99.77142858505249, "val_accuracy_pct": 84.77142944931984, "val_ci95_half_width_pct": 1.7834504844146177}
