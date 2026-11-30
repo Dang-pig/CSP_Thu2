@@ -1,0 +1,25 @@
+{
+  "split": "val",
+  "n_way": 3,
+  "k_shot": 1,
+  "queries_per_class": 5,
+  "n_episodes": 100,
+  "checkpoint": "outputs_wlasl/WLASL_A5_3w1s_seed42/best.pt",
+  "metrics": {
+    "encoded_videos_per_episode": 18,
+    "flops_per_episode": 7734737664,
+    "gflops_per_episode": 7.734737664,
+    "flops_per_video": 429707648.0,
+    "gflops_per_video": 0.429707648,
+    "amortized_flops_per_query_video_including_support": 515649177.6,
+    "inference_latency_ms_per_episode": 109.95909351040609,
+    "inference_latency_ms_per_video_including_cache_io": 6.108838528355894,
+    "amortized_latency_ms_per_query_video_including_support": 7.330606234027073,
+    "seconds_per_episode_including_cache_io": 0.10995909351040609,
+    "query_videos_per_second": 136.4143657530285,
+    "peak_gpu_memory_bytes": 131038720,
+    "peak_gpu_memory_reserved_bytes": 178257920,
+    "parameter_count": 470757,
+    "trainable_parameter_count": 470757
+  }
+}

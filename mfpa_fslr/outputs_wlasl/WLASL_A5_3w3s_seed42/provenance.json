@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "torch": "2.11.0+cu128",
+    "torchvision": "0.26.0+cu128",
+    "numpy": "1.26.4",
+    "mediapipe": "1.1.1",
+    "opencv-python-headless": null,
+    "mfpa-fslr": null
+  },
+  "git_commit": "60a0ae9202a8656c357db1b95d7f90531f029c0f"
+}
