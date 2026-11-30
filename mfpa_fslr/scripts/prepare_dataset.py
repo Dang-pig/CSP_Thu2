@@ -74,7 +74,13 @@ def sha256(path: Path) -> str:
 
 def run(command: list[str]) -> None:
     print("+", " ".join(command), flush=True)
-    subprocess.run(command, check=True)
+    package_dir = Path(__file__).resolve().parents[1]
+    env = os.environ.copy()
+    src_dir = str(package_dir / "src")
+    env["PYTHONPATH"] = os.pathsep.join(
+        part for part in (src_dir, env.get("PYTHONPATH")) if part
+    )
+    subprocess.run(command, check=True, env=env)
 
 
 def stage(index: int, label: str) -> None:

@@ -317,8 +317,11 @@ def main():
     parameter_counts = [r["parameter_count"] for r in eval_results if r.get("parameter_count") is not None]
     trainable_counts = [r["trainable_parameter_count"] for r in eval_results if r.get("trainable_parameter_count") is not None]
     peak_bytes = [r["peak_gpu_memory_bytes"] for r in eval_results if r.get("peak_gpu_memory_bytes")]
-    latencies = [r["seconds_per_episode_including_cache_io"] for r in eval_results
-                 if r.get("seconds_per_episode_including_cache_io") is not None]
+    flops_per_video = [r["gflops_per_video"] for r in eval_results if r.get("gflops_per_video") is not None]
+    latencies_per_video = [r["inference_latency_ms_per_video_including_cache_io"] for r in eval_results
+                           if r.get("inference_latency_ms_per_video_including_cache_io") is not None]
+    query_latencies = [r["amortized_latency_ms_per_query_video_including_support"] for r in eval_results
+                       if r.get("amortized_latency_ms_per_query_video_including_support") is not None]
 
     def million(values):
         return f"{values[-1] / 1e6:.3f} M" if values else "chưa được lưu trong artifacts"
@@ -326,9 +329,13 @@ def main():
     lines.extend([
         f"| Tổng số tham số | {million(parameter_counts)} |",
         f"| Số tham số được huấn luyện | {million(trainable_counts)} |",
-        "| FLOPs | Chưa có phép đo trong artifacts |",
-        (f"| Inference latency | {latencies[-1] * 1000:.2f} ms/episode (có cache I/O; "
-         "không phải ms/video) |" if latencies else "| Inference latency | Chưa có phép đo trong artifacts |"),
+        (f"| FLOPs | {flops_per_video[-1]:.3f} GFLOPs/video (support + query, chia đều) |"
+         if flops_per_video else "| FLOPs | Chưa có phép đo trong artifacts |"),
+        (f"| Inference latency | {latencies_per_video[-1]:.2f} ms/video (có cache I/O; "
+         "support + query, chia đều) |" if latencies_per_video
+         else "| Inference latency | Chưa có phép đo trong artifacts |"),
+        (f"| Latency query amortized | {query_latencies[-1]:.2f} ms/query (bao gồm support) |"
+         if query_latencies else "| Latency query amortized | Chưa có phép đo trong artifacts |"),
         (f"| Peak inference VRAM | {peak_bytes[-1] / (1024 ** 3):.3f} GB |" if peak_bytes
          else "| Peak inference VRAM | Chưa có phép đo evaluation được lưu |"),
         "",

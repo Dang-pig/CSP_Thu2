@@ -1,0 +1,42 @@
+seed: 42
+output_dir: outputs_wlasl/WLASL_A5_10w1s_seed42
+data:
+  metadata: /home/iec/disk2/cuongpd/dangheo/Datasign/newpaper/mfpa_fslr/data/wlasl_prepared_60_20_20/adc5d6c8ffa7e4a35a89a13190de2e13dca0849d9cdf8dc4f1f0bf2515c6bbf4_19e673ef8cf54064_alphabetical_v1/metadata.csv
+  cache_dir: /home/iec/disk2/cuongpd/dangheo/Datasign/newpaper/mfpa_fslr/data/processed_wlasl_v2_dis
+model:
+  dimension: 128
+  variant: A5
+  normalization: group
+  regions:
+  - 0
+  - 1
+  - 2
+  flow_dropout: 0.15
+  structure_dropout: 0.1
+head:
+  matcher: relation
+  lambda_part: 1.0
+  beta_d: 1.0
+  beta_q: 0.5
+  tau_alpha: 1.0
+  rho: 0.8
+  tau_s: 0.2
+  detach_alpha: false
+training:
+  n_way: 10
+  k_shot: 1
+  queries_per_class: 5
+  episodes_per_epoch: 1000
+  max_epochs: 20
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  amp: true
+  auxiliary_ce: true
+  auxiliary_ce_weight: 0.2
+  episodes_per_update: 4
+  log_every: 100
+evaluation:
+  val_episodes_file: /home/iec/disk2/cuongpd/dangheo/Datasign/newpaper/mfpa_fslr/data/wlasl_prepared_60_20_20/adc5d6c8ffa7e4a35a89a13190de2e13dca0849d9cdf8dc4f1f0bf2515c6bbf4_19e673ef8cf54064_alphabetical_v1/episodes/val_10w1s_seed42.json
+  val_episodes: 100
+  seed: 42

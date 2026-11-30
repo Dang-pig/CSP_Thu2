@@ -1,5 +1,5 @@
 seed: 42
-output_dir: outputs/datasign_10w10s_seed42
+output_dir: outputs/datasign_10w5s_seed42
 data:
   metadata: data/datasign_metadata.csv
   cache_dir: data/processed_datasign_v2_dis
@@ -34,6 +34,6 @@ training:
   episodes_per_update: 4
   log_every: 100
 evaluation:
-  val_episodes_file: data/episodes/datasign_val_10w10s_seed123.json
+  val_episodes_file: data/episodes/datasign_val_10w5s_seed123.json
   val_episodes: 100
   seed: 123

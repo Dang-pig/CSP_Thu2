@@ -9,6 +9,7 @@ import time
 import numpy as np
 import torch
 from torch.nn import functional as F
+from torch.utils.flop_counter import FlopCounterMode
 import yaml
 
 from .datasets.feature_dataset import FeatureDataset
@@ -87,13 +88,38 @@ def evaluate(model, dataset, document, device, head):
             row[pred] = row.get(pred, 0) + 1
     sync(device)
     elapsed = time.perf_counter() - start
+    peak_gpu_memory_bytes = torch.cuda.max_memory_allocated(device) if device.type == "cuda" else 0
+    flop_counter = FlopCounterMode(display=False)
+    with flop_counter:
+        score_episode(model, dataset, document["episodes"][0], device, head)
+    sync(device)
+    query_videos = document["n_way"] * document["queries_per_class"]
+    encoded_videos = document["n_way"] * (document["k_shot"] + document["queries_per_class"])
+    seconds_per_episode = elapsed / len(accuracies)
+    flops_per_episode = flop_counter.get_total_flops()
+    parameter_count = sum(parameter.numel() for name, parameter in model.named_parameters()
+                          if not name.startswith("aux_classifier."))
+    trainable_parameter_count = sum(parameter.numel() for name, parameter in model.named_parameters()
+                                    if parameter.requires_grad and not name.startswith("aux_classifier."))
     result = episodic_accuracy_summary(accuracies)
     result.update(mean_loss=sum(losses) / len(losses),
-                  seconds_per_episode_including_cache_io=elapsed / len(accuracies),
-                  query_videos_per_second=len(accuracies) * document["n_way"] * document["queries_per_class"] / elapsed,
-                  peak_gpu_memory_bytes=torch.cuda.max_memory_allocated(device) if device.type == "cuda" else 0,
-                  parameter_count=sum(p.numel() for p in model.parameters()),
-                  trainable_parameter_count=sum(p.numel() for p in model.parameters() if p.requires_grad),
+                  seconds_per_episode_including_cache_io=seconds_per_episode,
+                  inference_latency_ms_per_episode=1000 * seconds_per_episode,
+                  encoded_videos_per_episode=encoded_videos,
+                  inference_latency_ms_per_video_including_cache_io=1000 * seconds_per_episode / encoded_videos,
+                  amortized_latency_ms_per_query_video_including_support=
+                  1000 * seconds_per_episode / query_videos,
+                  query_videos_per_second=len(accuracies) * query_videos / elapsed,
+                  peak_gpu_memory_bytes=peak_gpu_memory_bytes,
+                  peak_gpu_memory_reserved_bytes=(torch.cuda.max_memory_reserved(device)
+                                                  if device.type == "cuda" else 0),
+                  parameter_count=parameter_count,
+                  trainable_parameter_count=trainable_parameter_count,
+                  flops_per_episode=flops_per_episode,
+                  gflops_per_episode=flops_per_episode / 1e9,
+                  flops_per_video=flops_per_episode / encoded_videos,
+                  gflops_per_video=flops_per_episode / encoded_videos / 1e9,
+                  amortized_flops_per_query_video_including_support=flops_per_episode / query_videos,
                   mean_alpha=torch.cat(alphas).mean(0).tolist(), confusion=confusion, episodes=per_episode)
     return result
 
@@ -214,7 +240,12 @@ def train_main(argv=None):
             accuracy_sum += (logits.argmax(-1) == labels).float().mean().item()
             if (index + 1) % settings.get("log_every", 100) == 0 or index == 0:
                 print(f"epoch {epoch + 1}, episode {index + 1}: loss={loss.item():.4f}", flush=True)
-        validation = evaluate(model, val, val_document, device, config.get("head", {}))
+        auxiliary_classifier = model.aux_classifier
+        model.aux_classifier = None
+        try:
+            validation = evaluate(model, val, val_document, device, config.get("head", {}))
+        finally:
+            model.aux_classifier = auxiliary_classifier
         metric = validation["mean_accuracy_pct"]
         improved = metric > best
         best = max(best, metric)
@@ -229,7 +260,25 @@ def train_main(argv=None):
             atomic_checkpoint(state, output / "best.pt")
         log = {"epoch": epoch + 1, "train_loss": loss_sum / settings["episodes_per_epoch"],
                "train_accuracy_pct": 100 * accuracy_sum / settings["episodes_per_epoch"],
-               "val_accuracy_pct": metric, "val_ci95_half_width_pct": validation["ci95_half_width_pct"]}
+             "val_accuracy_pct": metric, "val_ci95_half_width_pct": validation["ci95_half_width_pct"],
+             "val_mean_loss": validation["mean_loss"],
+             "seconds_per_episode_including_cache_io": validation["seconds_per_episode_including_cache_io"],
+             "inference_latency_ms_per_episode": validation["inference_latency_ms_per_episode"],
+               "inference_latency_ms_per_video_including_cache_io":
+               validation["inference_latency_ms_per_video_including_cache_io"],
+               "amortized_latency_ms_per_query_video_including_support":
+               validation["amortized_latency_ms_per_query_video_including_support"],
+             "query_videos_per_second": validation["query_videos_per_second"],
+             "peak_gpu_memory_bytes": validation["peak_gpu_memory_bytes"],
+             "peak_gpu_memory_reserved_bytes": validation["peak_gpu_memory_reserved_bytes"],
+             "parameter_count": validation["parameter_count"],
+             "trainable_parameter_count": validation["trainable_parameter_count"],
+             "flops_per_episode": validation["flops_per_episode"],
+               "gflops_per_episode": validation["gflops_per_episode"],
+               "flops_per_video": validation["flops_per_video"],
+               "gflops_per_video": validation["gflops_per_video"],
+               "amortized_flops_per_query_video_including_support":
+               validation["amortized_flops_per_query_video_including_support"]}
         with (output / "metrics.jsonl").open("a") as handle:
             handle.write(json.dumps(log) + "\n")
         print(json.dumps(log), flush=True)

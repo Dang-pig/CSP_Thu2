@@ -247,9 +247,20 @@ từng file. Script không ghi đè file episode đã tồn tại.
 Kết quả JSON gồm mean episodic accuracy (%), CI95 normal approximation theo
 episode (`1.96 * sample_std / sqrt(n)`), loss, alpha, confusion theo class key,
 chi tiết từng episode, hashes, parameter counts, throughput, GPU peak memory.
-Thời gian model có cache I/O và không bao gồm tiền xử lý; chi phí preprocessing
-được đo riêng từ video thật trong cache. Không coi tổng hai phép đo này là benchmark
-latency streaming end-to-end; chưa có FLOPs/hard-class/occlusion benchmark.
+Latency/video và FLOPs/video được tính bằng tổng episode chia cho số support + query
+videos được encode; latency gồm cache I/O, không gồm preprocessing. Latency/query
+amortized gồm cả chi phí encode support. Đây chưa phải benchmark latency streaming
+end-to-end; FLOPs là số đếm theo operator được PyTorch hỗ trợ. Chi phí preprocessing
+được đo riêng từ video thật trong cache; chưa có hard-class/occlusion benchmark.
+
+Tổng hợp trung bình các metric scalar từ mọi `metrics.jsonl` trong hai output tree:
+
+```bash
+python scripts/aggregate_metrics.py
+```
+
+Lệnh ghi `metrics_summary.json` cạnh từng `metrics.jsonl`; có thể truyền các root
+khác bằng `--roots outputs outputs_wlasl`.
 
 Meta-test cross-lingual dùng checkpoint ASL với `--metadata`, `--cache-dir`,
 `--split test` và episode file của ngôn ngữ đích. Cấu hình preprocessing phải khớp
